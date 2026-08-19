@@ -15,10 +15,12 @@ import {
 } from 'frappe-ui'
 
 // Mock frappeRequest for standalone mode (no backend)
+// frappe-ui's frappeRequest returns {message: data} and createResource unwraps it
 setConfig('resourceFetcher', async (options) => {
   console.log('Mock API call:', options.url, options.params)
-  // Return mock data based on the URL
-  return getMockData(options.url, options.params)
+  const data = getMockData(options.url, options.params)
+  // Return in frappe API format - createResource will unwrap .message
+  return { message: data }
 })
 
 // create a pinia instance
@@ -338,9 +340,9 @@ function getMockData(url, params = {}) {
       })
     }
 
-    return { message: results }
+    return results
   }
 
   const data = mockResponses[url] !== undefined ? mockResponses[url] : null
-  return { message: data }
+  return data
 }
