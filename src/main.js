@@ -260,79 +260,57 @@ function generateAttendance() {
 }
 
 function getMockData(url, params = {}) {
+  // frappe-ui's createResource expects the response directly (not wrapped in {message:})
+  // The frappeRequest wrapper handles the {message:} unwrapping
   const mockResponses = {
-    'login': { message: 'Logged in' },
-    'logout': { message: 'Logged out' },
+    'login': 'Logged in',
+    'logout': 'Logged out',
 
     'education.education.api.get_user_info': {
-      message: {
-        name: 'Administrator',
-        full_name: 'Maria Silva',
-        user_image: '',
-        email: 'maria.silva@escola.com',
-      }
+      name: 'Administrator',
+      full_name: 'Maria Silva',
+      user_image: '',
+      email: 'maria.silva@escola.com',
     },
 
     'education.education.api.get_student_info': {
-      message: { ...MOCK_STUDENT_INFO }
+      ...MOCK_STUDENT_INFO
     },
 
-    'education.education.api.get_course_schedule_for_student': {
-      message: generateSchedule()
-    },
+    'education.education.api.get_course_schedule_for_student': generateSchedule(),
 
-    'education.education.api.get_student_programs': {
-      message: [
-        { program: 'Ensino Medio - 3a Serie' },
-      ]
-    },
+    'education.education.api.get_student_programs': [
+      { program: 'Ensino Medio - 3a Serie' },
+    ],
 
     'education.education.api.get_student_invoices': {
-      message: {
-        print_format: 'Standard',
-        invoices: MOCK_INVOICES,
-      }
+      print_format: 'Standard',
+      invoices: MOCK_INVOICES,
     },
 
-    'education.education.api.get_student_attendance': {
-      message: generateAttendance()
-    },
+    'education.education.api.get_student_attendance': generateAttendance(),
 
-    'education.education.api.apply_leave': {
-      message: { success: true }
-    },
+    'education.education.api.apply_leave': { success: true },
 
     'education.education.api.get_school_abbr_logo': {
-      message: {
-        name: 'Escola Virtual',
-        abbr: 'EV',
-        logo: '/favicon.png'
-      }
+      name: 'Escola Virtual',
+      abbr: 'EV',
+      logo: '/favicon.png'
     },
 
     'education.education.billing.get_payment_options': {
-      message: {
-        key: 'rzp_test_1234567890',
-        amount: 110000,
-        currency: 'BRL',
-      }
+      key: 'rzp_test_1234567890',
+      amount: 110000,
+      currency: 'BRL',
     },
 
-    'education.education.billing.handle_payment_success': {
-      message: { success: true }
-    },
+    'education.education.billing.handle_payment_success': { success: true },
 
-    'education.education.billing.handle_payment_failure': {
-      message: { success: false }
-    },
+    'education.education.billing.handle_payment_failure': { success: false },
 
     // Handle createListResource for Assessment Result doctype
-    'frappe.client.get_list': {
-      message: MOCK_ASSESSMENT_RESULTS,
-    },
-    'frappe.client.get_count': {
-      message: MOCK_ASSESSMENT_RESULTS.length,
-    },
+    'frappe.client.get_list': MOCK_ASSESSMENT_RESULTS,
+    'frappe.client.get_count': MOCK_ASSESSMENT_RESULTS.length,
   }
 
   // Check if this is a doctype query for Assessment Result
@@ -363,5 +341,6 @@ function getMockData(url, params = {}) {
     return { message: results }
   }
 
-  return mockResponses[url] || { message: null }
+  const data = mockResponses[url] !== undefined ? mockResponses[url] : null
+  return { message: data }
 }
