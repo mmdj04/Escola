@@ -71,7 +71,7 @@ const MOCK_STUDENT_INFO = {
   image: '',
   program: 'Ensino Medio - 3a Serie',
   current_program: { program: 'Ensino Medio - 3a Serie' },
-  student_groups: ['3A', '3B'],
+  student_groups: [{label: '3A'}, {label: '3B'}],
   student_mobile_number: '(11) 99876-5432',
   joining_date: '2022-02-01',
   date_of_birth: '2006-05-15',
