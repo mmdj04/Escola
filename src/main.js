@@ -15,12 +15,10 @@ import {
 } from 'frappe-ui'
 
 // Mock frappeRequest for standalone mode (no backend)
-// frappe-ui's frappeRequest returns {message: data} and createResource unwraps it
+// frappe-ui's createResource passes onSuccess the raw return from this function
 setConfig('resourceFetcher', async (options) => {
   console.log('Mock API call:', options.url, options.params)
-  const data = getMockData(options.url, options.params)
-  // Return in frappe API format - createResource will unwrap .message
-  return { message: data }
+  return getMockData(options.url, options.params)
 })
 
 // create a pinia instance
@@ -262,8 +260,8 @@ function generateAttendance() {
 }
 
 function getMockData(url, params = {}) {
-  // frappe-ui's createResource expects the response directly (not wrapped in {message:})
-  // The frappeRequest wrapper handles the {message:} unwrapping
+  // createResource's onSuccess receives the return value directly
+  // Original Frappe API returns {message: data} but frappeRequest unwraps it
   const mockResponses = {
     'login': 'Logged in',
     'logout': 'Logged out',
@@ -310,26 +308,14 @@ function getMockData(url, params = {}) {
 
     'education.education.billing.handle_payment_failure': { success: false },
 
-    // Handle createListResource for Assessment Result doctype
     'frappe.client.get_list': MOCK_ASSESSMENT_RESULTS,
     'frappe.client.get_count': MOCK_ASSESSMENT_RESULTS.length,
   }
 
-  // Check if this is a doctype query for Assessment Result
+  // Handle createListResource for Assessment Result doctype
   if (params && params.doctype === 'Assessment Result') {
     let results = [...MOCK_ASSESSMENT_RESULTS]
 
-    // Apply filters if present
-    if (params.filters) {
-      if (params.filters.student) {
-        // Filter by student (all results for this demo)
-      }
-      if (params.filters.program) {
-        results = results.filter(r => true) // All match for demo
-      }
-    }
-
-    // Apply field selection
     if (params.fields && params.fields.length > 0) {
       results = results.map(r => {
         const filtered = {}
@@ -343,6 +329,9 @@ function getMockData(url, params = {}) {
     return results
   }
 
-  const data = mockResponses[url] !== undefined ? mockResponses[url] : null
-  return data
+  if (url in mockResponses) {
+    return mockResponses[url]
+  }
+
+  return null
 }
