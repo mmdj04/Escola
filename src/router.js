@@ -4,7 +4,12 @@ import { sessionStore } from '@/stores/session'
 import { studentStore } from '@/stores/student'
 
 const routes = [
-  { path: '/', redirect: '/schedule' },
+  { path: '/', redirect: '/home' },
+  {
+    path: '/home',
+    name: 'Home',
+    component: () => import('@/pages/Home.vue'),
+  },
   {
     path: '/schedule',
     name: 'Schedule',
@@ -26,8 +31,18 @@ const routes = [
     component: () => import('@/pages/Attendance.vue'),
   },
   {
+    path: '/leaves',
+    name: 'Leaves',
+    component: () => import('@/pages/Leaves.vue'),
+  },
+  {
+    path: '/diary',
+    name: 'SchoolDiary',
+    component: () => import('@/pages/SchoolDiary.vue'),
+  },
+  {
     path: '/:catchAll(.*)',
-    redirect: '/schedule',
+    redirect: '/home',
   },
 ]
 
